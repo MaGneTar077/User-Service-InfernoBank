@@ -1,3 +1,16 @@
 # Default ignored files
 /shelf/
 /workspace.xml
+
+# Ignorar la carpeta .terraform
+.terraform/
+
+# Ignorar los archivos de estado de Terraform
+*.tfstate
+*.tfstate.backup
+
+# Ignorar lock de Terraform (opcional)
+.terraform.lock.hcl
+
+# Archivos de salida de plan
+*.tfplan

@@ -43,7 +43,7 @@ resource "aws_dynamodb_table" "UserTable" {
 # Crear Lambda
 resource "aws_lambda_function" "register-user-lambda" {
   function_name = var.lambda_name
-  filename      = abspath("${path.module}/../Register lambda/register-user-lambda/target/${var.file_name}")
+  filename      = abspath("${path.module}/../register-user-lambda/target/${var.file_name}")
   handler       = "org.example.RegisterUserLambda::handleRequest"
   runtime       = "java17"
   timeout       = 15
@@ -51,7 +51,7 @@ resource "aws_lambda_function" "register-user-lambda" {
   role          = aws_iam_role.iam_for_lambda.arn
 
   # Verificación de cambios en el JAR
-  source_code_hash = filebase64sha256(abspath("${path.module}/../Register Lambda/register-user-lambda/target/${var.file_name}"))
+  source_code_hash = filebase64sha256(abspath("${path.module}/../register-user-lambda/target/${var.file_name}"))
 }
 
 # API Gateway

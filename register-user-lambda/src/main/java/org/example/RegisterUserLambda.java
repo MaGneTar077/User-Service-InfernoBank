@@ -3,6 +3,7 @@ package org.example;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
@@ -16,7 +17,7 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
 
     private final DynamoDbClient dynamoDb = DynamoDbClient.create();
     private static final String TABLE_NAME = "user-table";
-
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
     public Map<String, Object> handleRequest(Map<String, Object> input, Context context) {
@@ -24,16 +25,24 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
         LambdaLogger logger = context.getLogger();
         logger.log("Received input: " + input);
 
+        Map<String, Object> bodyMap;
+        try {
+            String body = (String) input.get("body");
+            bodyMap = objectMapper.readValue(body, Map.class);
+        } catch (Exception e) {
+            throw new RuntimeException("Error parsing body", e);
+        }
+
         String uuid = UUID.randomUUID().toString();
-        String name = (String) input.get("name");
-        String lastName = (String) input.get("lastName");
-        String email = (String) input.get("email");
-        String password = (String) input.get("password");
-        String document = (String) input.get("document");
+        String name = (String) bodyMap.get("name");
+        String lastName = (String) bodyMap.get("lastName");
+        String email = (String) bodyMap.get("email");
+        String password = (String) bodyMap.get("password");
+        String document = (String) bodyMap.get("document");
         String hashedPassword = hashPassword(password);
 
         Map<String, AttributeValue> item = new HashMap<>();
-        item.put("id", AttributeValue.builder().s(uuid).build());
+        item.put("uuid", AttributeValue.builder().s(uuid).build());
         item.put("name", AttributeValue.builder().s(name).build());
         item.put("lastName", AttributeValue.builder().s(lastName).build());
         item.put("email", AttributeValue.builder().s(email).build());
@@ -65,11 +74,10 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
                 String hex = Integer.toHexString(0xff & b);
                 if (hex.length() == 1) hexString.append('0');
                 hexString.append(hex);
-        }
+            }
             return hexString.toString();
         } catch (Exception e) {
             throw new RuntimeException("Error hashing password", e);
         }
     }
-
 }
