@@ -4,11 +4,12 @@
 
 # Ignorar la carpeta .terraform
 .terraform/
+**/.terraform/*
 
 # Ignorar los archivos de estado de Terraform
 *.tfstate
 *.tfstate.backup
-
+*.tfstate.*
 # Ignorar lock de Terraform (opcional)
 .terraform.lock.hcl
 

@@ -15,3 +15,9 @@ variable "file_name" {
   default = "register-user-lambda-1.0-SNAPSHOT.jar"
   description = "Nombre del archivo JAR que contiene el código de la función Lambda"
 }
+
+variable "sqs_notification_name" {
+  type        = string
+  description = "Nombre de la cola SQS para notificaciones"
+  default     = "notification-email-sqs"
+}

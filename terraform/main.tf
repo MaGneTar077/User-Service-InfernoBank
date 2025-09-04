@@ -20,9 +20,9 @@ resource "aws_iam_role_policy_attachment" "lambda_basic_execution" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
-# Policy custom para DynamoDB
+# Policy custom para DynamoDB y SQS
 resource "aws_iam_role_policy" "iam_policy_for_lambda" {
-  name   = "lambda_dynamodb_policy"
+  name   = "lambda_dynamodb_sqs_policy"
   role   = aws_iam_role.iam_for_lambda.id
   policy = data.aws_iam_policy_document.lambda_execution.json
 }
@@ -40,6 +40,12 @@ resource "aws_dynamodb_table" "UserTable" {
   }
 }
 
+# SQS Queue para notificaciones
+resource "aws_sqs_queue" "notification_sqs" {
+  name                       = var.sqs_notification_name
+  visibility_timeout_seconds = 30
+}
+
 # Crear Lambda
 resource "aws_lambda_function" "register-user-lambda" {
   function_name = var.lambda_name
@@ -52,6 +58,13 @@ resource "aws_lambda_function" "register-user-lambda" {
 
   # Verificación de cambios en el JAR
   source_code_hash = filebase64sha256(abspath("${path.module}/../register-user-lambda/target/${var.file_name}"))
+
+  # Agregamos la URL de la cola como variable de entorno
+  environment {
+    variables = {
+      SQS_QUEUE_URL = aws_sqs_queue.notification_sqs.url
+    }
+  }
 }
 
 # API Gateway
@@ -110,4 +123,9 @@ resource "aws_api_gateway_stage" "dev_stage" {
 # Output de la URL final
 output "api_url" {
   value = "${aws_api_gateway_stage.dev_stage.invoke_url}/user"
+}
+
+# Output de la SQS URL
+output "sqs_url" {
+  value = aws_sqs_queue.notification_sqs.id
 }

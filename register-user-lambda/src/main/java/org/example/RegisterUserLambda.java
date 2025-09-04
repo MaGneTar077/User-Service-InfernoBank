@@ -7,6 +7,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
+import software.amazon.awssdk.services.sqs.SqsClient;
+import software.amazon.awssdk.services.sqs.model.SendMessageRequest;
 
 import java.security.MessageDigest;
 import java.util.HashMap;
@@ -16,7 +18,9 @@ import java.util.UUID;
 public class RegisterUserLambda implements RequestHandler<Map<String, Object>, Map<String, Object>> {
 
     private final DynamoDbClient dynamoDb = DynamoDbClient.create();
+    private final SqsClient sqsClient = SqsClient.create();
     private static final String TABLE_NAME = "user-table";
+    private static final String QUEUE_URL = System.getenv("SQS_QUEUE_URL");
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
@@ -57,6 +61,29 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
         dynamoDb.putItem(request);
 
         logger.log("User registered with ID: " + uuid);
+
+        try {
+            Map<String, Object> message = new HashMap<>();
+            message.put("type", "WELCOME");
+
+            Map<String, String> data = new HashMap<>();
+            data.put("fullName", name + " " + lastName);
+
+            message.put("data", data);
+
+            String messageBody = objectMapper.writeValueAsString(message);
+
+            SendMessageRequest sendMsgRequest = SendMessageRequest.builder()
+                    .queueUrl(QUEUE_URL)
+                    .messageBody(messageBody)
+                    .build();
+
+            sqsClient.sendMessage(sendMsgRequest);
+
+            logger.log("Sent message to SQS: " + messageBody);
+        } catch (Exception e) {
+            throw new RuntimeException("Error sending message to SQS", e);
+        }
 
         Map<String, Object> response = new HashMap<>();
         response.put("statusCode", 200);

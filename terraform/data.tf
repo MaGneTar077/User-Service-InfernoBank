@@ -11,7 +11,7 @@ data "aws_iam_policy_document" "assume_role" {
   }
 }
 
-# Policy: Lambda puede escribir en DynamoDB
+# Policy: Lambda puede escribir en DynamoDB y enviar mensajes a SQS
 data "aws_iam_policy_document" "lambda_execution" {
     statement {
         effect = "Allow"
@@ -24,4 +24,14 @@ data "aws_iam_policy_document" "lambda_execution" {
         aws_dynamodb_table.UserTable.arn
         ]
     }
+
+  statement {
+    effect = "Allow"
+    actions = [
+      "sqs:SendMessage"
+    ]
+    resources = [
+      aws_sqs_queue.notification_sqs.arn
+    ]
+  }
 }
