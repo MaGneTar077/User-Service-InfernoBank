@@ -20,7 +20,9 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
     private final DynamoDbClient dynamoDb = DynamoDbClient.create();
     private final SqsClient sqsClient = SqsClient.create();
     private static final String TABLE_NAME = "user-table";
-    private static final String QUEUE_URL = System.getenv("SQS_QUEUE_URL");
+    private static final String QUEUE_URL_NOTIFICATION = System.getenv("SQS_QUEUE_URL_NOTIFICATION");
+    private static final String QUEUE_URL_CARD = System.getenv("SQS_QUEUE_URL_CARD");
+    private static final String QUEUE_URL_CARD_DLQ = System.getenv("SQS_QUEUE_URL_CARD_DLQ");
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
@@ -59,9 +61,21 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
                 .build();
 
         dynamoDb.putItem(request);
-
         logger.log("User registered with ID: " + uuid);
 
+        sendWelcomeMessage(name, lastName, logger);
+
+        sendCardRequest(uuid, "DEBIT", logger);
+        sendCardRequest(uuid, "CREDIT", logger);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("statusCode", 200);
+        response.put("body", "User registered with ID: " + uuid);
+
+        return response;
+    }
+
+    private void sendWelcomeMessage(String name, String lastName, LambdaLogger logger) {
         try {
             Map<String, Object> message = new HashMap<>();
             message.put("type", "WELCOME");
@@ -74,22 +88,70 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
             String messageBody = objectMapper.writeValueAsString(message);
 
             SendMessageRequest sendMsgRequest = SendMessageRequest.builder()
-                    .queueUrl(QUEUE_URL)
+                    .queueUrl(QUEUE_URL_NOTIFICATION)
                     .messageBody(messageBody)
                     .build();
 
             sqsClient.sendMessage(sendMsgRequest);
 
-            logger.log("Sent message to SQS: " + messageBody);
+            logger.log("Sent message to Notification SQS: " + messageBody);
         } catch (Exception e) {
-            throw new RuntimeException("Error sending message to SQS", e);
+            throw new RuntimeException("Error sending message to Notification SQS", e);
         }
+    }
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("statusCode", 200);
-        response.put("body", "User registered with ID: " + uuid);
+    private void sendCardRequest(String userId, String type, LambdaLogger logger) {
+        try {
+            Map<String, Object> message = new HashMap<>();
+            message.put("type", "CARD.REQUEST");
 
-        return response;
+            Map<String, String> data = new HashMap<>();
+            data.put("userId", userId);
+            data.put("request", type);
+
+            message.put("data", data);
+
+            String messageBody = objectMapper.writeValueAsString(message);
+
+            SendMessageRequest sendMsgRequest = SendMessageRequest.builder()
+                    .queueUrl(QUEUE_URL_CARD)
+                    .messageBody(messageBody)
+                    .build();
+
+            sqsClient.sendMessage(sendMsgRequest);
+
+            logger.log("Sent message to Card SQS (" + type + "): " + messageBody);
+        } catch (Exception e) {
+            logger.log("Error sending card request (" + type + ") → sending to DLQ. Error: " + e.getMessage());
+            sendToDLQ(userId, type, logger, e);
+        }
+    }
+
+    private void sendToDLQ(String userId, String type, LambdaLogger logger, Exception originalError) {
+        try {
+            Map<String, Object> dlqMessage = new HashMap<>();
+            dlqMessage.put("type", "CARD.REQUEST.ERROR");
+
+            Map<String, String> data = new HashMap<>();
+            data.put("userId", userId);
+            data.put("request", type);
+            data.put("error", originalError.getMessage());
+
+            dlqMessage.put("data", data);
+
+            String messageBody = objectMapper.writeValueAsString(dlqMessage);
+
+            SendMessageRequest sendMsgRequest = SendMessageRequest.builder()
+                    .queueUrl(QUEUE_URL_CARD_DLQ)
+                    .messageBody(messageBody)
+                    .build();
+
+            sqsClient.sendMessage(sendMsgRequest);
+
+            logger.log("Sent failed card request (" + type + ") to DLQ: " + messageBody);
+        } catch (Exception ex) {
+            logger.log("Critical: Failed to send to DLQ → " + ex.getMessage());
+        }
     }
 
     private String hashPassword(String password) {
@@ -107,4 +169,5 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
             throw new RuntimeException("Error hashing password", e);
         }
     }
+
 }

@@ -21,3 +21,15 @@ variable "sqs_notification_name" {
   description = "Nombre de la cola SQS para notificaciones"
   default     = "notification-email-sqs"
 }
+
+variable "sqs_card_name" {
+  type        = string
+  description = "Nombre de la cola SQS para solicitudes de tarjeta"
+  default     = "create-card-sqs"
+}
+
+variable "sqs_card_dlq_name" {
+  type        = string
+  description = "Nombre de la cola SQS DLQ para errores en solicitudes de tarjeta"
+  default     = "error-create-request-card-sqs"
+}

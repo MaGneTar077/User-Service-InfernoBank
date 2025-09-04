@@ -31,7 +31,9 @@ data "aws_iam_policy_document" "lambda_execution" {
       "sqs:SendMessage"
     ]
     resources = [
-      aws_sqs_queue.notification_sqs.arn
+      aws_sqs_queue.notification_sqs.arn,
+      aws_sqs_queue.card_sqs.arn,
+      aws_sqs_queue.card_dlq.arn
     ]
   }
 }

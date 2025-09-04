@@ -46,6 +46,19 @@ resource "aws_sqs_queue" "notification_sqs" {
   visibility_timeout_seconds = 30
 }
 
+# SQS Queue para creación de tarjetas
+resource "aws_sqs_queue" "card_sqs" {
+  name                       = var.sqs_card_name
+  visibility_timeout_seconds = 30
+}
+
+# SQS Queue DLQ para errores en creación de tarjetas
+resource "aws_sqs_queue" "card_dlq" {
+  name                       = var.sqs_card_dlq_name
+  visibility_timeout_seconds = 30
+}
+
+
 # Crear Lambda
 resource "aws_lambda_function" "register-user-lambda" {
   function_name = var.lambda_name
@@ -62,7 +75,9 @@ resource "aws_lambda_function" "register-user-lambda" {
   # Agregamos la URL de la cola como variable de entorno
   environment {
     variables = {
-      SQS_QUEUE_URL = aws_sqs_queue.notification_sqs.url
+      SQS_QUEUE_URL_NOTIFICATION = aws_sqs_queue.notification_sqs.url
+      SQS_QUEUE_URL_CARD         = aws_sqs_queue.card_sqs.url
+      SQS_QUEUE_URL_CARD_DLQ     = aws_sqs_queue.card_dlq.url
     }
   }
 }
@@ -125,7 +140,15 @@ output "api_url" {
   value = "${aws_api_gateway_stage.dev_stage.invoke_url}/user"
 }
 
-# Output de la SQS URL
-output "sqs_url" {
-  value = aws_sqs_queue.notification_sqs.id
+# Output de las SQS
+output "notification_sqs_url" {
+  value = aws_sqs_queue.notification_sqs.url
+}
+
+output "card_sqs_url" {
+  value = aws_sqs_queue.card_sqs.url
+}
+
+output "card_dlq_url" {
+  value = aws_sqs_queue.card_dlq.url
 }
