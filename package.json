@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@aws-sdk/client-": "github:aws-sdk/client-s3",
+    "@aws-sdk/client-dynamodb": "^3.883.0",
+    "@aws-sdk/lib-dynamodb": "^3.883.0",
+    "@aws-sdk/s3-request-presigner": "^3.883.0",
+    "@types/aws-lambda": "^8.10.152",
+    "typescript": "^5.9.2"
+  },
+  "name": "terraform",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@types/node": "^24.3.1"
+  }
+}

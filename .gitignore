@@ -1,0 +1,37 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# TypeScript
+dist/
+*.tsbuildinfo
+
+# AWS SAM / Lambda build
+.lambda/
+lambda.zip
+
+# Local env files
+.env
+.env.*
+
+# VSCode / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate
+terraform.tfstate.*
+crash.log
+
+# Logs
+*.log
+
+# Mac / OS
+.DS_Store
+Thumbs.db
