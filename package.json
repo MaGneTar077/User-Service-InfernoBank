@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.883.0",
+    "aws-sdk": "^2.1692.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.152",
+    "@types/aws-sdk": "^0.0.42",
+    "@types/jsonwebtoken": "^9.0.10",
+    "typescript": "^5.9.2"
+  }
+}
