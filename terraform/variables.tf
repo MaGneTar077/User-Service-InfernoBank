@@ -4,10 +4,9 @@ variable "lambda_name" {
   default     = "RegisterUserLambda"
 }
 
-variable "stage" {
-    type        = string
-    description = "Stage del despliegue"
-    default     = "dev"
+variable "user_stage_name" {
+  type    = string
+  default = "dev-register"
 }
 
 variable "file_name" {

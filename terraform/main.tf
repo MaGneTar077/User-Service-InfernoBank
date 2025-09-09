@@ -58,7 +58,6 @@ resource "aws_sqs_queue" "card_dlq" {
   visibility_timeout_seconds = 30
 }
 
-
 # Crear Lambda
 resource "aws_lambda_function" "register-user-lambda" {
   function_name = var.lambda_name
@@ -69,10 +68,10 @@ resource "aws_lambda_function" "register-user-lambda" {
   memory_size   = 512
   role          = aws_iam_role.iam_for_lambda.arn
 
-  # Verificación de cambios en el JAR
-  source_code_hash = filebase64sha256(abspath("${path.module}/../register-user-lambda/target/${var.file_name}"))
+  source_code_hash = filebase64sha256(
+    abspath("${path.module}/../register-user-lambda/target/${var.file_name}")
+  )
 
-  # Agregamos la URL de la cola como variable de entorno
   environment {
     variables = {
       SQS_QUEUE_URL_NOTIFICATION = aws_sqs_queue.notification_sqs.url
@@ -128,16 +127,16 @@ resource "aws_api_gateway_deployment" "api_deployment" {
   rest_api_id = aws_api_gateway_rest_api.UserApi.id
 }
 
-# Stage de la API (dev)
-resource "aws_api_gateway_stage" "dev_stage" {
+# Stage de la API (único para este compañero)
+resource "aws_api_gateway_stage" "user_stage" {
   deployment_id = aws_api_gateway_deployment.api_deployment.id
   rest_api_id   = aws_api_gateway_rest_api.UserApi.id
-  stage_name    = var.stage
+  stage_name    = var.user_stage_name
 }
 
 # Output de la URL final
 output "api_url" {
-  value = "${aws_api_gateway_stage.dev_stage.invoke_url}/user"
+  value = "${aws_api_gateway_stage.user_stage.invoke_url}/user"
 }
 
 # Output de las SQS
