@@ -10,7 +10,7 @@ variable "file_name_avatar" {
 
 variable "stage" {
   type    = string
-  default = "dev"
+  default = "upload"
 }
 
 variable "files_bucket_storage" {
