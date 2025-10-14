@@ -12,6 +12,9 @@ resource "aws_lambda_function" "login_lambda" {
   environment {
     variables = {
       JWT_SECRET_ARN = data.aws_secretsmanager_secret.jwt_secret.arn
+      TABLE_NAME     = "user-table"
+      REGION         = "us-east-1"
+      STAGE          = "dev"
     }
   }
 }

@@ -27,7 +27,8 @@ resource "aws_iam_role_policy" "lambda_policy" {
         Effect   = "Allow"
         Action   = [
           "dynamodb:GetItem",
-          "dynamodb:Query"
+          "dynamodb:Query",
+          "dynamodb:Scan"  # 👈 agregado
         ]
         Resource = "*"
       },
@@ -50,3 +51,4 @@ resource "aws_iam_role_policy" "lambda_policy" {
     ]
   })
 }
+

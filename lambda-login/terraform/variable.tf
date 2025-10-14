@@ -13,7 +13,7 @@ variable "lambda_name" {
 variable "user_table" {
   description = "Nombre de la tabla DynamoDB de usuarios existente"
   type        = string
-  default     = "UsersTable" # 👈 cambia esto por el nombre real de tu tabla
+  default     = "userTable" # 👈 cambia esto por el nombre real de tu tabla
 }
 
 variable "api_name" {

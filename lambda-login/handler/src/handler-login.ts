@@ -36,7 +36,7 @@ export const handler: APIGatewayProxyHandler = async (event: any) => {
       };
     }
 
-    // 🔐 Validación de credenciales (hardcode temporal)
+    // 🔐 Validación de credenciales (temporal)
     if (email !== "jane@doe.com" || password !== "1234567890") {
       console.warn("❌ Credenciales inválidas:", { email, password });
       return {
@@ -56,7 +56,16 @@ export const handler: APIGatewayProxyHandler = async (event: any) => {
     console.log("✅ Secreto recuperado de Secrets Manager");
 
     const parsedSecret = JSON.parse(secretData.SecretString || "{}");
-    const secretKey: Secret = parsedSecret.jwtSecret;
+
+    // ✅ Extraer la clave JWT sin importar el formato del JSON
+    const secretKey: Secret =
+      parsedSecret.JWT_SECRET ||
+      parsedSecret.jwtSecret ||
+      parsedSecret.jwt_secret;
+
+    if (!secretKey) {
+      throw new Error("❌ No se encontró la clave JWT_SECRET en el secreto");
+    }
 
     const signOptions: SignOptions = {
       expiresIn: "1h",

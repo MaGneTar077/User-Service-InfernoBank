@@ -1,3 +1,3 @@
 provider "aws" {
-  region  = "us-east-1" # cámbialo a tu región
+  region  = "us-east-1" 
 }
