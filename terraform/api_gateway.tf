@@ -1,13 +1,13 @@
 # --- API Gateway REST API ---
 resource "aws_api_gateway_rest_api" "get_profile_api" {
-  name        = "GetProfileAPI"
+  name        = "user-api"
   description = "API para obtener el perfil de usuario"
 }
 
 resource "aws_api_gateway_resource" "profile" {
   rest_api_id = aws_api_gateway_rest_api.get_profile_api.id
   parent_id   = aws_api_gateway_rest_api.get_profile_api.root_resource_id
-  path_part   = "profile"
+  path_part   = "pr0file"
 }
 
 resource "aws_api_gateway_resource" "profile_user" {

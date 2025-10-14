@@ -8,7 +8,7 @@ variable "lambda_get_profile_name" {
 variable "s3_bucket_name" {
   description = "Bucket S3 para almacenar el ZIP de la función Lambda"
   type        = string
-  default     = "lambda-artifacts-get-profile"
+  default     = "lambda-get-profile"
 }
 
 variable "user_table_name" {
@@ -43,6 +43,6 @@ variable "lambda_runtime" {
 variable "api_stage_name" {
   description = "Nombre del stage de API Gateway"
   type        = string
-  default     = "dev"
+  default     = "dev2"
 }
 

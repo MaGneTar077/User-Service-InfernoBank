@@ -8,7 +8,4 @@ output "lambda_arn" {
   value       = aws_lambda_function.get_profile_user.arn
 }
 
-output "s3_bucket" {
-  description = "Bucket donde se subió el ZIP de la Lambda"
-  value       = aws_s3_bucket.lambda_bucket.bucket
-}
+

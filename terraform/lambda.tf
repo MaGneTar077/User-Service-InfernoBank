@@ -4,15 +4,16 @@ resource "aws_lambda_function" "get_profile_user" {
   handler       = var.lambda_handler
   runtime       = var.lambda_runtime
 
-  s3_bucket = aws_s3_bucket.lambda_bucket.bucket
-  s3_key    = aws_s3_object.lambda_zip.key
+  # 👇 Ruta local al ZIP generado
+  filename         = "../lambda.zip"
+  source_code_hash = filebase64sha256("../lambda.zip")
 
-  memory_size = 512
-  timeout     = 30
+  environment {
+    variables = {
+      AVATAR_BUCKET = "files-bucket-storage-23"
+    }
+  }
 
-  depends_on = [
-    aws_s3_object.lambda_zip,
-    aws_iam_role_policy_attachment.get_profile_attach,
-    aws_iam_role_policy_attachment.lambda_basic_execution
-  ]
+  timeout = 15
+  memory_size = 256
 }
