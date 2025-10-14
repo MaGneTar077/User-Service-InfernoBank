@@ -27,50 +27,68 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
 
     @Override
     public Map<String, Object> handleRequest(Map<String, Object> input, Context context) {
-
         LambdaLogger logger = context.getLogger();
         logger.log("Received input: " + input);
+
+        if ("OPTIONS".equalsIgnoreCase((String) input.get("httpMethod"))) {
+            return createCorsResponse(200, "CORS preflight OK");
+        }
 
         Map<String, Object> bodyMap;
         try {
             String body = (String) input.get("body");
             bodyMap = objectMapper.readValue(body, Map.class);
         } catch (Exception e) {
-            throw new RuntimeException("Error parsing body", e);
+            return createCorsResponse(400, "Error parsing body: " + e.getMessage());
         }
 
-        String uuid = UUID.randomUUID().toString();
-        String name = (String) bodyMap.get("name");
-        String lastName = (String) bodyMap.get("lastName");
-        String email = (String) bodyMap.get("email");
-        String password = (String) bodyMap.get("password");
-        String document = (String) bodyMap.get("document");
-        String hashedPassword = hashPassword(password);
+        try {
+            String uuid = UUID.randomUUID().toString();
+            String name = (String) bodyMap.get("name");
+            String lastName = (String) bodyMap.get("lastName");
+            String email = (String) bodyMap.get("email");
+            String password = (String) bodyMap.get("password");
+            String document = (String) bodyMap.get("document");
+            String hashedPassword = hashPassword(password);
 
-        Map<String, AttributeValue> item = new HashMap<>();
-        item.put("uuid", AttributeValue.builder().s(uuid).build());
-        item.put("name", AttributeValue.builder().s(name).build());
-        item.put("lastName", AttributeValue.builder().s(lastName).build());
-        item.put("email", AttributeValue.builder().s(email).build());
-        item.put("password", AttributeValue.builder().s(hashedPassword).build());
-        item.put("document", AttributeValue.builder().s(document).build());
+            Map<String, AttributeValue> item = new HashMap<>();
+            item.put("uuid", AttributeValue.builder().s(uuid).build());
+            item.put("name", AttributeValue.builder().s(name).build());
+            item.put("lastName", AttributeValue.builder().s(lastName).build());
+            item.put("email", AttributeValue.builder().s(email).build());
+            item.put("password", AttributeValue.builder().s(hashedPassword).build());
+            item.put("document", AttributeValue.builder().s(document).build());
 
-        PutItemRequest request = PutItemRequest.builder()
-                .tableName(TABLE_NAME)
-                .item(item)
-                .build();
+            PutItemRequest request = PutItemRequest.builder()
+                    .tableName(TABLE_NAME)
+                    .item(item)
+                    .build();
 
-        dynamoDb.putItem(request);
-        logger.log("User registered with ID: " + uuid);
+            dynamoDb.putItem(request);
+            logger.log("User registered with ID: " + uuid);
 
-        sendWelcomeMessage(name, lastName, logger);
+            sendWelcomeMessage(name, lastName, logger);
+            sendCardRequest(uuid, "DEBIT", logger);
+            sendCardRequest(uuid, "CREDIT", logger);
 
-        sendCardRequest(uuid, "DEBIT", logger);
-        sendCardRequest(uuid, "CREDIT", logger);
+            return createCorsResponse(200, "User registered with ID: " + uuid);
+        } catch (Exception e) {
+            logger.log("Error: " + e.getMessage());
+            return createCorsResponse(500, "Internal Server Error: " + e.getMessage());
+        }
+    }
+
+    private Map<String, Object> createCorsResponse(int statusCode, String message) {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Access-Control-Allow-Origin", "*");
+        headers.put("Access-Control-Allow-Methods", "OPTIONS,POST,GET");
+        headers.put("Access-Control-Allow-Headers", "Content-Type,Authorization,X-Amz-Date,X-Api-Key,X-Amz-Security-Token");
+        headers.put("Access-Control-Allow-Credentials", "true");
 
         Map<String, Object> response = new HashMap<>();
-        response.put("statusCode", 200);
-        response.put("body", "User registered with ID: " + uuid);
+        response.put("statusCode", statusCode);
+        response.put("headers", headers);
+        response.put("body", message);
 
         return response;
     }
@@ -93,7 +111,6 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
                     .build();
 
             sqsClient.sendMessage(sendMsgRequest);
-
             logger.log("Sent message to Notification SQS: " + messageBody);
         } catch (Exception e) {
             throw new RuntimeException("Error sending message to Notification SQS", e);
@@ -169,5 +186,4 @@ public class RegisterUserLambda implements RequestHandler<Map<String, Object>, M
             throw new RuntimeException("Error hashing password", e);
         }
     }
-
 }
