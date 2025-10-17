@@ -1,10 +1,7 @@
-// handler/getProfileUser.ts
-import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
-import { getUserById } from "../database/dynamodb";
+import { getUserById, getCardsByUserId } from "../database/dynamodb";
 import { getObjectSignedUrl } from "../s3/s3";
 import { userIdMiddleware } from "../middleware/schema.middleware";
-
-
+import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -44,21 +41,20 @@ export const handler = async (
       };
     }
 
-     let avatarUrl: string | null = null;
+    // 🔹 Obtener tarjetas asociadas
+    const cards = await getCardsByUserId(userId!);
 
-    // Si ya tiene avatarUrl guardado (una URL completa), úsalo directamente
+    let avatarUrl: string | null = null;
     if (user.avatarUrl && user.avatarUrl.startsWith("http")) {
       avatarUrl = user.avatarUrl;
-    }
-    // Si solo tiene la key (por ejemplo: nombre de archivo), generamos la URL firmada
-    else if (user.avatarKey) {
+    } else if (user.avatarKey) {
       avatarUrl = await getObjectSignedUrl(user.avatarKey);
     }
 
     return {
       statusCode: 200,
       headers: corsHeaders,
-      body: JSON.stringify({ ...user, avatarUrl }),
+      body: JSON.stringify({ ...user, avatarUrl, cards }),
     };
   } catch (error) {
     console.error("Error en GetProfileUser:", error);
@@ -69,4 +65,3 @@ export const handler = async (
     };
   }
 };
-

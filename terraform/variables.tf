@@ -17,6 +17,12 @@ variable "user_table_name" {
   default     = "user-table"
 }
 
+variable "card_table_name"{
+  type = string
+  description = "nombre de la tabla DynamoDB de tarjetas"
+  default = "card-table"
+}
+
 variable "file_name" {
   description = "Nombre del archivo ZIP que contiene el código de la función Lambda"
   type        = string

@@ -43,7 +43,9 @@ resource "aws_iam_role_policy" "lambda_dynamodb_policy" {
         ],
         Resource = [
           "arn:aws:dynamodb:us-east-1:${data.aws_caller_identity.current.account_id}:table/Users",
-          "arn:aws:dynamodb:us-east-1:${data.aws_caller_identity.current.account_id}:table/Users/index/*"
+          "arn:aws:dynamodb:us-east-1:${data.aws_caller_identity.current.account_id}:table/Users/index/*",
+           "arn:aws:dynamodb:us-east-1:${data.aws_caller_identity.current.account_id}:table/card-table",
+          "arn:aws:dynamodb:us-east-1:${data.aws_caller_identity.current.account_id}:table/card-table/index/*"
         ]
       }
     ]
